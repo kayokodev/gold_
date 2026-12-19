@@ -159,14 +159,27 @@ def log_env_vars() -> None:
         return name
 
     shown = ", ".join(short(v) for v in found) if found else "none"
-    log.info("Env vars detected (%d/%d): %s", len(found), len(env_vars), shown)
+
     missing_required = []
     if not os.getenv("TELEGRAM_BOT_TOKEN"):
         missing_required.append("TEL")
     if not os.getenv("TELEGRAM_CHAT_ID"):
         missing_required.append("CHA")
+
+    # Debug: show raw os.environ keys matching our prefixes
+    all_env = {k: v for k, v in os.environ.items() if any(k.startswith(prefix) for prefix in ("DERIV", "TELEGRAM", "SCAN", "CANDLE", "MIN_", "SIGNAL", "SETUP", "ANTI", "EXTREME", "SL_", "MAX_", "TAKE", "SWING", "ATR", "BB_", "LOT", "POINT", "RISK", "LOG_"))}
+    raw_match = ", ".join(f"{k[:3]}=<set>" for k in all_env.keys()) if all_env else "none"
+
+    # Log + print to stdout (Railway log viewer sometimes misses stderr-only output)
+    log.info("Env vars detected (%d/%d): %s", len(found), len(env_vars), shown)
+    log.info("Raw env check: %s", raw_match)
+    print(f"[env] Detected {len(found)}/{len(env_vars)} env vars: {shown}")
+    print(f"[env] Raw os.environ match: {raw_match}")
+    print(f"[env] Total os.environ entries: {len(os.environ)}")
     if missing_required:
-        log.warning("Missing required env vars: %s", ", ".join(missing_required))
+        msg = "Missing required env vars: " + ", ".join(missing_required)
+        log.warning(msg)
+        print(f"[env] WARNING: {msg}")
 
 
 log_env_vars()
