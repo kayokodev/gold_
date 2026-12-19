@@ -133,6 +133,36 @@ logging.basicConfig(
 log = logging.getLogger("GOLD-BBMA")
 
 
+def log_env_vars() -> None:
+    """Log which env vars are set, showing only the first 3 letters of each name."""
+    env_vars = [
+        "DERIV_APP_ID", "DERIV_SYMBOL", "DERIV_WS_URL",
+        "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID",
+        "SCAN_INTERVAL", "CANDLE_COUNT", "MIN_SETUP_SCORE",
+        "SIGNAL_VALIDITY_SECONDS", "SETUP_COOLDOWN_SECONDS",
+        "ANTI_SPIKE_ATR_MULT", "EXTREME_SPIKE_ATR_MULT",
+        "SL_ATR_BUFFER", "MIN_SL_ATR", "MAX_SL_ATR",
+        "TAKE_PROFIT_RR", "SWING_LOOKBACK", "ATR_PERIOD",
+        "BB_PERIOD", "BB_STD",
+        "LOT_CALCULATION_ENABLED", "POINT_VALUE_PER_LOT",
+        "RISK_AMOUNT", "MIN_LOT", "MAX_LOT", "LOT_STEP",
+        "LOG_LEVEL",
+    ]
+    found = [v for v in env_vars if os.getenv(v)]
+    shown = ", ".join(v[:3] for v in found) if found else "none"
+    log.info("Env vars detected (%d/%d): %s", len(found), len(env_vars), shown)
+    missing_required = []
+    if not os.getenv("TELEGRAM_BOT_TOKEN"):
+        missing_required.append("TEL")
+    if not os.getenv("TELEGRAM_CHAT_ID"):
+        missing_required.append("CHA")
+    if missing_required:
+        log.warning("Missing required env vars: %s", ", ".join(missing_required))
+
+
+log_env_vars()
+
+
 # =========================================================
 # 2. DATA STRUCTURES
 # =========================================================
