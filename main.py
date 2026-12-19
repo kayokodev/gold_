@@ -134,7 +134,8 @@ log = logging.getLogger("GOLD-BBMA")
 
 
 def log_env_vars() -> None:
-    """Log which env vars are set, showing only the first 3 letters of each name."""
+    """Log which env vars are set, showing only the first few letters of each name.
+    Auto-extends the prefix when two var names share the same first letters."""
     env_vars = [
         "DERIV_APP_ID", "DERIV_SYMBOL", "DERIV_WS_URL",
         "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID",
@@ -149,7 +150,15 @@ def log_env_vars() -> None:
         "LOG_LEVEL",
     ]
     found = [v for v in env_vars if os.getenv(v)]
-    shown = ", ".join(v[:3] for v in found) if found else "none"
+
+    def short(name: str) -> str:
+        for length in range(3, len(name) + 1):
+            if all(len(other) >= length and not other.startswith(name[:length])
+                   for other in found if other != name):
+                return name[:length]
+        return name
+
+    shown = ", ".join(short(v) for v in found) if found else "none"
     log.info("Env vars detected (%d/%d): %s", len(found), len(env_vars), shown)
     missing_required = []
     if not os.getenv("TELEGRAM_BOT_TOKEN"):
