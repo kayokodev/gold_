@@ -1366,7 +1366,11 @@ def run_bot() -> None:
         except KeyboardInterrupt:
             STOP_EVENT.set()
         except Exception as exc:
-            log.exception("Scanner error; candle akan dicoba ulang: %s", exc)
+            import traceback
+            tb_text = traceback.format_exc()
+            log.error("Scanner error: %s | %s", type(exc).__name__, exc)
+            print(f"[scanner] ERROR: {type(exc).__name__}: {exc}")
+            print(f"[scanner] Traceback:\n{tb_text}")
         STOP_EVENT.wait(max(3, SCAN_INTERVAL))
 
     telegram_send(f"⏹ GOLD XAUUSD BBMA LWMA bot offline.\nWaktu: {fmt_time(now_epoch())} WIB")
